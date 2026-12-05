@@ -188,7 +188,7 @@ if HAVE_QT:
 
             status = result.get("status")
             if status and status != "ok":
-                note = QtWidgets.QLabel(explain.status_message(status, "he"))
+                note = QtWidgets.QLabel(explain.status_message(status, "en"))
                 note.setObjectName("CurrentFile")
                 note.setWordWrap(True)
                 lay.addWidget(note)
@@ -196,26 +196,26 @@ if HAVE_QT:
             # Every measurement collected, not just the 2-4 points the summary
             # above chose to mention — the raw material the AI/local summary
             # was built from.
-            all_label = QtWidgets.QLabel("כל הפרמטרים שנאספו מהקובץ:")
+            all_label = QtWidgets.QLabel("All parameters collected from the file:")
             all_label.setObjectName("SectionLabel")
             lay.addWidget(all_label)
             evidence_box = QtWidgets.QPlainTextEdit()
             evidence_box.setReadOnly(True)
             evidence_box.setPlainText(
                 explain.format_all_evidence(result.get("evidence") or [],
-                                            result.get("top_groups") or [], "he"))
+                                            result.get("top_groups") or [], "en"))
             lay.addWidget(evidence_box, 1)
 
             # Raw feature vector (2381 numbers, grouped) — hidden by default:
             # it is a wall of numbers with real value only on demand, so it
             # does not compete with the readable sections above for attention.
-            raw_label = QtWidgets.QLabel("הווקטור הגולמי (2381 המספרים שהמודל ראה):")
+            raw_label = QtWidgets.QLabel("Raw feature vector (2,381 numbers seen by the model):")
             raw_label.setObjectName("SectionLabel")
             raw_box = QtWidgets.QPlainTextEdit()
             raw_box.setReadOnly(True)
             raw_box.setFont(QtGui.QFont("Consolas", 9))
             raw_box.setPlainText(
-                explain.format_raw_vector(result.get("vector"), "he"))
+                explain.format_raw_vector(result.get("vector"), "en"))
             raw_label.setVisible(False)
             raw_box.setVisible(False)
             lay.addWidget(raw_label)
@@ -226,18 +226,18 @@ if HAVE_QT:
             copy_btn.setCursor(QtCore.Qt.CursorShape.PointingHandCursor)
             copy_btn.clicked.connect(
                 lambda: QtWidgets.QApplication.clipboard().setText(text_box.toPlainText()))
-            raw_btn = QtWidgets.QPushButton("הצג נתונים גולמיים")
+            raw_btn = QtWidgets.QPushButton("Show raw data")
             raw_btn.setCursor(QtCore.Qt.CursorShape.PointingHandCursor)
             has_vector = bool(result.get("vector"))
             raw_btn.setEnabled(has_vector)
             if not has_vector:
-                raw_btn.setToolTip("לא חולצו נתונים גולמיים עבור קובץ זה")
+                raw_btn.setToolTip("No raw feature data was extracted for this file")
 
             def _toggle_raw():
                 showing = not raw_box.isVisible()
                 raw_label.setVisible(showing)
                 raw_box.setVisible(showing)
-                raw_btn.setText("הסתר נתונים גולמיים" if showing else "הצג נתונים גולמיים")
+                raw_btn.setText("Hide raw data" if showing else "Show raw data")
                 if showing:
                     self.resize(self.width(), max(self.height(), 780))
 

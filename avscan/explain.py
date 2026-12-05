@@ -877,7 +877,7 @@ def explain_bytes(engine, data: bytes, ml_result, *, settings: dict | None = Non
     Never raises.
     """
     settings = settings or config.load_settings()
-    language = settings.get("gemini_language", "he")
+    language = settings.get("gemini_language", "en")
 
     result = {"ai_explanation": None, "summary": "", "top_groups": [],
               "evidence": [], "vector": None, "status": "ok"}
@@ -929,7 +929,7 @@ def explain_bytes(engine, data: bytes, ml_result, *, settings: dict | None = Non
     return result
 
 
-def status_message(status: str, language: str = "he") -> str:
+def status_message(status: str, language: str = "en") -> str:
     """Short human note explaining why an AI explanation is/ isn't shown."""
     if language == "he":
         return {

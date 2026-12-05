@@ -9,6 +9,6 @@
   "hash_db_path": "data/hashdb/baseline.sqlite",
   "explain_enabled": true,
   "gemini_model": "gemini-2.5-flash",
-  "gemini_language": "he",
+  "gemini_language": "en",
   "gemini_timeout": 15
 }

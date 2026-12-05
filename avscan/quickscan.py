@@ -187,13 +187,13 @@ def _print_text(res: dict) -> None:
 P = theme.palette("dark")
 
 _STYLE = {
-    MALWARE:           ("danger",  "⛔", "זדוני / נוזקה"),
-    SAFE:              ("success", "✓",  "נקי"),
+    MALWARE:           ("danger",  "⛔", "Malicious / Malware"),
+    SAFE:              ("success", "✓",  "Clean"),
     # danger, not neutral: a file we couldn't read/parse is treated as flagged
     # (fail-closed), so it must look as urgent as a real MALWARE verdict.
-    ERROR:             ("danger",  "⚠",  "לא ניתן היה לנתח — טופל כחשוד"),
+    ERROR:             ("danger",  "⚠",  "Could not analyze — treated as suspicious"),
     # Green: flagged by the model, but validly signed by a trusted publisher.
-    signature.SIGNED_SAFE: ("success", "✓", "נקי — חתום דיגיטלית"),
+    signature.SIGNED_SAFE: ("success", "✓", "Clean — digitally signed"),
 }
 
 
@@ -204,16 +204,16 @@ def _verdict_style(shown):
 
 
 def _row(parent, label: str, value: str, accent: str = None):
-    """One right-aligned label/value line in the details card."""
+    """One left-aligned label/value line in the details card."""
     import tkinter as tk
     line = tk.Frame(parent, bg=P["surface"])
     line.pack(fill="x", pady=2)
-    tk.Label(line, text=value, font=theme.font("small"),
-             fg=accent or P["text"], bg=P["surface"],
-             anchor="e", justify="right").pack(side="right")
     tk.Label(line, text=f"{label}:  ", font=theme.font("small"),
              fg=P["text_muted"], bg=P["surface"],
-             anchor="e", justify="right").pack(side="right")
+             anchor="w", justify="left").pack(side="left")
+    tk.Label(line, text=value, font=theme.font("small"),
+             fg=accent or P["text"], bg=P["surface"],
+             anchor="w", justify="left").pack(side="left")
     return line
 
 
@@ -281,8 +281,8 @@ def _render_scanning(root, name: str, size: int = 0):
     banner = tk.Frame(root, bg=P["neutral_bg"])
     banner.pack(fill="x", padx=16, pady=(14, 8))
     tk.Frame(banner, bg=P["accent"], width=4).pack(side="right", fill="y")
-    tk.Label(banner, text="סורק את הקובץ…", font=theme.font("banner", bold=True),
-             fg=P["accent"], bg=P["neutral_bg"], anchor="e", justify="right",
+    tk.Label(banner, text="Scanning file…", font=theme.font("banner", bold=True),
+             fg=P["accent"], bg=P["neutral_bg"], anchor="w", justify="left",
              padx=14, pady=13).pack(fill="x")
 
     style = ttk.Style()
@@ -297,17 +297,17 @@ def _render_scanning(root, name: str, size: int = 0):
         pb = ttk.Progressbar(root, mode="indeterminate", length=390)
     pb.pack(fill="x", padx=16, pady=(2, 8))
 
-    note = "בדיקת סביבה, חילוץ מאפיינים, סיווג, השוואת חתימות והסבר AI…"
+    note = "Checking environment, extracting features, classifying, checking signatures and AI explanation…"
     if size:
         mb = size / (1024 * 1024)
-        note = f"גודל הקובץ: {mb:,.0f} MB — " + note
+        note = f"File size: {mb:,.0f} MB — " + note
         if mb >= 100:
-            note += "\nקובץ גדול: חילוץ המאפיינים סורק את כל הקובץ ועשוי לקחת דקה או יותר."
+            note += "\nLarge file: feature extraction scans the entire file and may take a minute or more."
     tk.Label(root, text=note, font=theme.font("small"), fg=P["text_muted"], bg=P["bg"],
-             anchor="e", justify="right", wraplength=theme.scaled(390)).pack(fill="x", padx=18)
+             anchor="w", justify="left", wraplength=theme.scaled(390)).pack(fill="x", padx=18)
 
     elapsed = tk.Label(root, text="", font=theme.font("micro"), fg=P["text_muted"],
-                       bg=P["bg"], anchor="e", justify="right")
+                       bg=P["bg"], anchor="w", justify="left")
     elapsed.pack(fill="x", padx=18, pady=(4, 16))
 
     started = time.monotonic()
@@ -318,7 +318,7 @@ def _render_scanning(root, name: str, size: int = 0):
         pb.step(5)
         secs = int(time.monotonic() - started)
         if secs:
-            elapsed.configure(text=f"פועל כבר {secs} שניות…")
+            elapsed.configure(text=f"Running for {secs}s…")
         root.after(20, _tick)
 
     root.after(20, _tick)
@@ -349,32 +349,32 @@ def _render_results(root, res: dict):
     shown = None
     if not res["selfcheck_ok"]:
         accent, bg = P["neutral"], P["neutral_bg"]
-        icon, text = "•", "בדיקת סביבה נכשלה — לא ניתן לסרוק בבטחה"
+        icon, text = "•", "Environment self-check failed — cannot scan safely"
     else:
         shown = signature.display_verdict(
             res["ml_verdict"], res.get("signature_status"), res.get("hash_verdict"))
         accent, bg, icon, text = _verdict_style(shown)
         if shown == signature.SIGNED_SAFE and res.get("signature_signer"):
-            text = f"נקי — חתום ע\"י {res['signature_signer']}"
+            text = f"Clean — signed by {res['signature_signer']}"
 
     banner = tk.Frame(root, bg=bg)
     banner.pack(fill="x", padx=16, pady=(14, 4))
     bar = tk.Frame(banner, bg=accent, width=4)
-    bar.pack(side="right", fill="y")
+    bar.pack(side="left", fill="y")
     bin_ = tk.Frame(banner, bg=bg)
     bin_.pack(fill="x", padx=14, pady=13)
     tk.Label(bin_, text=f"{icon}  {text}", font=theme.font("banner", bold=True),
-             fg=accent, bg=bg, anchor="e", justify="right",
+             fg=accent, bg=bg, anchor="w", justify="left",
              wraplength=theme.scaled(400)).pack(fill="x")
 
     # The model's own verdict is never hidden — a green banner on a file the
     # engine flagged must stay auditable, so say so directly under the banner.
     if res["selfcheck_ok"] and shown == signature.SIGNED_SAFE:
         tk.Label(root,
-                 text=f"מנוע ה-ML סימן את הקובץ כ-{res['ml_verdict']}, "
-                      "אך החתימה הדיגיטלית התקפה גוברת על כך",
+                 text=f"The ML engine flagged this file as {res['ml_verdict']}, "
+                      "but its valid digital signature overrides auto-quarantine",
                  font=theme.font("micro"), fg=P["text_muted"], bg=P["bg"],
-                 anchor="e", justify="right", wraplength=theme.scaled(430)).pack(fill="x", padx=18)
+                 anchor="w", justify="left", wraplength=theme.scaled(430)).pack(fill="x", padx=18)
 
     # ── details card ────────────────────────────────────────────────────────
     card = tk.Frame(root, bg=P["surface"], highlightbackground=P["border"],
@@ -384,86 +384,83 @@ def _render_results(root, res: dict):
     info.pack(fill="x", padx=14, pady=11)
 
     if res["lgbm_prob"] is not None:
-        _row(info, "הסתברות (LightGBM)", f"{res['lgbm_prob'] * 100:.1f}%",
+        _row(info, "Probability (LightGBM)", f"{res['lgbm_prob'] * 100:.1f}%",
              accent if res["selfcheck_ok"] else None)
     if res["hash_verdict"]:
         known = res["hash_verdict"] == KNOWN_MALWARE
-        _row(info, "התאמת חתימה SHA-256",
-             "נמצא במאגר החתימות" if known else "לא נמצא במאגר החתימות",
+        _row(info, "SHA-256 hash match",
+             "Found in known-malware DB" if known else "Not in known-malware DB",
              P["danger"] if known else None)
     if res.get("signature_status"):
         st = res["signature_status"]
         if st == "TRUSTED":
-            _row(info, "חתימה דיגיטלית",
-                 f"תקפה — {res.get('signature_signer') or 'יצרן מאומת'}", P["success"])
+            _row(info, "Digital signature",
+                 f"Valid — {res.get('signature_signer') or 'verified publisher'}", P["success"])
         elif st == "UNSIGNED":
-            _row(info, "חתימה דיגיטלית", "אין חתימה מוטבעת", P["text_muted"])
+            _row(info, "Digital signature", "No embedded signature", P["text_muted"])
         elif st == "UNTRUSTED":
-            _row(info, "חתימה דיגיטלית",
-                 f"לא תקפה ({res.get('signature_detail') or ''})", P["danger"])
+            _row(info, "Digital signature",
+                 f"Invalid ({res.get('signature_detail') or ''})", P["danger"])
     if res["sha256"]:
         _row(info, "SHA-256", res["sha256"][:24] + "…", P["text_muted"])
     if not res["selfcheck_ok"]:
-        _row(info, "נכשל", ", ".join(res["selfcheck_failed"]), P["danger"])
+        _row(info, "Failed", ", ".join(res["selfcheck_failed"]), P["danger"])
     if res["error"] and res["ml_verdict"] in (None, ERROR):
-        _row(info, "שגיאה", str(res["error"])[:60], P["danger"])
+        _row(info, "Error", str(res["error"])[:60], P["danger"])
 
     # ── AI explanation ──────────────────────────────────────────────────────
     if res["explanation"]:
         head = tk.Frame(root, bg=P["bg"])
         head.pack(fill="x", padx=18, pady=(8, 0))
-        # Copy button sits on the left of the RTL header, next to its title.
-        copy_btn = tk.Button(head, text="📋  העתק", font=theme.font("micro"),
+        tk.Label(head, text="Why the system flagged this", font=theme.font("small", bold=True),
+                 fg=P["text_muted"], bg=P["bg"], anchor="w",
+                 justify="left").pack(side="left")
+        copy_btn = tk.Button(head, text="📋  Copy", font=theme.font("micro"),
                              bg=P["surface_alt"], fg=P["text"],
                              activebackground=P["border"], activeforeground=P["text"],
                              relief="flat", bd=0, padx=10, pady=3, cursor="hand2")
         copy_btn.configure(command=lambda: _copy_explanation(root, res, copy_btn))
-        copy_btn.pack(side="left")
-        tk.Label(head, text="למה המערכת חושבת כך", font=theme.font("small", bold=True),
-                 fg=P["text_muted"], bg=P["bg"], anchor="e",
-                 justify="right").pack(side="right")
+        copy_btn.pack(side="right")
         box = scrolledtext.ScrolledText(
             root, height=6, width=50, wrap="word", font=theme.font("body"),
             bg=P["surface"], fg=P["text"], insertbackground=P["text"],
             relief="flat", bd=0, padx=12, pady=10,
             highlightbackground=P["border"], highlightthickness=1)
         box.pack(fill="both", expand=True, padx=16, pady=(5, 4))
-        box.tag_configure("rtl", justify="right")
-        box.insert("1.0", res["explanation"], "rtl")
+        box.insert("1.0", res["explanation"])
         box.configure(state="disabled")
         if res["explain_status"] and res["explain_status"] != "ok":
-            tk.Label(root, text=explain.status_message(res["explain_status"], "he"),
+            tk.Label(root, text=explain.status_message(res["explain_status"], "en"),
                      font=theme.font("micro"), fg=P["text_muted"], bg=P["bg"],
-                     anchor="e", justify="right", wraplength=theme.scaled(430)).pack(fill="x", padx=18)
+                     anchor="w", justify="left", wraplength=theme.scaled(430)).pack(fill="x", padx=18)
 
     # ── all measured parameters (not just the summary's headline points) ────
     if res.get("evidence"):
-        tk.Label(root, text="כל הפרמטרים שנאספו מהקובץ", font=theme.font("small", bold=True),
-                 fg=P["text_muted"], bg=P["bg"], anchor="e",
-                 justify="right").pack(fill="x", padx=18, pady=(10, 0))
+        tk.Label(root, text="All parameters collected from the file", font=theme.font("small", bold=True),
+                 fg=P["text_muted"], bg=P["bg"], anchor="w",
+                 justify="left").pack(fill="x", padx=18, pady=(10, 0))
         ev_box = scrolledtext.ScrolledText(
             root, height=6, width=50, wrap="word", font=theme.font("small"),
             bg=P["surface"], fg=P["text"], insertbackground=P["text"],
             relief="flat", bd=0, padx=12, pady=10,
             highlightbackground=P["border"], highlightthickness=1)
         ev_box.pack(fill="both", expand=True, padx=16, pady=(5, 4))
-        ev_box.tag_configure("rtl", justify="right")
         ev_box.insert("1.0", explain.format_all_evidence(
-            res["evidence"], res.get("top_groups") or [], "he"), "rtl")
+            res["evidence"], res.get("top_groups") or [], "en"))
         ev_box.configure(state="disabled")
 
     # ── raw feature vector (2381 numbers, grouped) — hidden until asked for ──
     raw_state = {"shown": False}
     if res.get("vector"):
-        raw_label = tk.Label(root, text="הווקטור הגולמי (2381 המספרים שהמודל ראה)",
+        raw_label = tk.Label(root, text="Raw feature vector (2,381 numbers seen by the model)",
                              font=theme.font("small", bold=True), fg=P["text_muted"], bg=P["bg"],
-                             anchor="e", justify="right")
+                             anchor="w", justify="left")
         raw_box = scrolledtext.ScrolledText(
             root, height=8, width=50, wrap="none", font=theme.font("micro", mono=True),
             bg=P["surface"], fg=P["text"], insertbackground=P["text"],
             relief="flat", bd=0, padx=12, pady=10,
             highlightbackground=P["border"], highlightthickness=1)
-        raw_box.insert("1.0", explain.format_raw_vector(res["vector"], "he"))
+        raw_box.insert("1.0", explain.format_raw_vector(res["vector"], "en"))
         raw_box.configure(state="disabled")
         # not packed yet — toggled into view by the button below
 
@@ -471,11 +468,11 @@ def _render_results(root, res: dict):
             if raw_state["shown"]:
                 raw_label.pack_forget()
                 raw_box.pack_forget()
-                raw_btn.configure(text="הצג נתונים גולמיים")
+                raw_btn.configure(text="Show raw data")
             else:
                 raw_label.pack(fill="x", padx=18, pady=(10, 0), before=btnbar)
                 raw_box.pack(fill="both", expand=True, padx=16, pady=(5, 4), before=btnbar)
-                raw_btn.configure(text="הסתר נתונים גולמיים")
+                raw_btn.configure(text="Hide raw data")
             raw_state["shown"] = not raw_state["shown"]
             _center(root)
 
@@ -487,20 +484,20 @@ def _render_results(root, res: dict):
     if (res["selfcheck_ok"] and res["ml_verdict"] in (MALWARE, ERROR)
             and shown != signature.SIGNED_SAFE
             and res.get("path") and res.get("sha256") and os.path.isfile(res["path"])):
-        qbtn = tk.Button(btnbar, text="🛡  העבר להסגר", bg=P["danger"], fg="#ffffff",
+        qbtn = tk.Button(btnbar, text="🛡  Move to quarantine", bg=P["danger"], fg="#ffffff",
                          activebackground=P["danger"], activeforeground="#ffffff",
                          font=theme.font("body", bold=True), relief="flat", bd=0,
                          padx=18, pady=7, cursor="hand2")
         qbtn.configure(command=lambda: _send_to_quarantine(root, res, qbtn))
         qbtn.pack(side="left", padx=5)
     if res.get("vector"):
-        raw_btn = tk.Button(btnbar, text="הצג נתונים גולמיים", font=theme.font("body"),
+        raw_btn = tk.Button(btnbar, text="Show raw data", font=theme.font("body"),
                             bg=P["surface_alt"], fg=P["text"],
                             activebackground=P["border"], activeforeground=P["text"],
                             relief="flat", bd=0, padx=18, pady=7, cursor="hand2")
         raw_btn.configure(command=_toggle_raw)
         raw_btn.pack(side="left", padx=5)
-    tk.Button(btnbar, text="סגור", font=theme.font("body"),
+    tk.Button(btnbar, text="Close", font=theme.font("body"),
               bg=P["surface_alt"], fg=P["text"],
               activebackground=P["border"], activeforeground=P["text"],
               relief="flat", bd=0, padx=24, pady=7, cursor="hand2",
@@ -586,14 +583,14 @@ def _copy_explanation(root, res: dict, btn) -> None:
     """
     parts = [f"AntivirusAI — {res.get('name', '')}"]
     if res.get("ml_verdict"):
-        parts.append(f"תוצאה: {res['ml_verdict']}")
+        parts.append(f"Verdict: {res['ml_verdict']}")
     if res.get("lgbm_prob") is not None:
-        parts.append(f"הסתברות: {res['lgbm_prob'] * 100:.1f}%")
+        parts.append(f"Probability: {res['lgbm_prob'] * 100:.1f}%")
     if res.get("hash_verdict"):
-        parts.append(f"התאמת חתימה: {res['hash_verdict']}")
+        parts.append(f"Hash match: {res['hash_verdict']}")
     if res.get("signature_status"):
         signer = res.get("signature_signer")
-        parts.append(f"חתימה דיגיטלית: {res['signature_status']}"
+        parts.append(f"Digital signature: {res['signature_status']}"
                      + (f" ({signer})" if signer else ""))
     if res.get("sha256"):
         parts.append(f"SHA-256: {res['sha256']}")
@@ -610,9 +607,9 @@ def _copy_explanation(root, res: dict, btn) -> None:
             ok = True
         except Exception:
             ok = False
-    btn.configure(text="✓  הועתק" if ok else "ההעתקה נכשלה")
+    btn.configure(text="✓  Copied" if ok else "Copy failed")
     # Restore the original label so the button stays usable for a second copy.
-    root.after(1600, lambda: btn.configure(text="📋  העתק"))
+    root.after(1600, lambda: btn.configure(text="📋  Copy"))
 
 
 def _send_to_quarantine(root, res: dict, btn) -> None:
@@ -622,26 +619,26 @@ def _send_to_quarantine(root, res: dict, btn) -> None:
     from avscan.quarantine import Quarantine, QuarantineError
 
     if not mb.askyesno(
-            "העברה להסגר",
-            f"להעביר את '{res['name']}' להסגר?\n\n"
-            "הקובץ יינטרל (XOR) ויוסר ממיקומו הנוכחי. ניתן לשחזר אותו בהמשך.",
+            "Move to Quarantine",
+            f"Move '{res['name']}' to quarantine?\n\n"
+            "The file will be neutralized (XOR) and removed from its current location. You can restore it later.",
             icon="warning", parent=root):
         return
     try:
         entry = Quarantine().quarantine_file(
             res["path"], sha256=res["sha256"], lgbm_prob=res.get("lgbm_prob"))
-        btn.configure(text="✓ בהסגר", state="disabled", bg=P["success"],
+        btn.configure(text="✓ Quarantined", state="disabled", bg=P["success"],
                       disabledforeground="#ffffff")
         mb.showinfo(
-            "הסגר",
-            "הקובץ הועבר להסגר בהצלחה.\n\n"
-            f"מיקום ההסגר:\n{entry['quarantine_path']}\n\n"
-            f"לשחזור מאוחר יותר:\n  python -m avscan restore {res['sha256']}",
+            "Quarantine",
+            "The file was moved to quarantine successfully.\n\n"
+            f"Quarantine location:\n{entry['quarantine_path']}\n\n"
+            f"To restore later:\n  python -m avscan restore {res['sha256']}",
             parent=root)
     except QuarantineError as e:
-        mb.showerror("שגיאת הסגר", f"לא ניתן היה להעביר להסגר:\n{e}", parent=root)
+        mb.showerror("Quarantine Error", f"Could not move to quarantine:\n{e}", parent=root)
     except Exception as e:
-        mb.showerror("שגיאה", str(e), parent=root)
+        mb.showerror("Error", str(e), parent=root)
 
 
 def show_popup(res: dict, _for_test: bool = False):
@@ -649,7 +646,7 @@ def show_popup(res: dict, _for_test: bool = False):
     import tkinter as tk
 
     root = tk.Tk()
-    root.title("AntivirusAI — סריקה מהירה")
+    root.title("AntivirusAI — Quick Scan")
     root.configure(bg=P["bg"])
     if _for_test:
         root.withdraw()
@@ -749,7 +746,7 @@ def run_popup(path: str, *, do_explain: bool = True) -> int:
 
     holder: dict = {"res": None}
     root = tk.Tk()
-    root.title("AntivirusAI — סריקה מהירה")
+    root.title("AntivirusAI — Quick Scan")
     root.configure(bg=P["bg"])
     try:
         root.attributes("-topmost", True)

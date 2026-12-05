@@ -157,7 +157,7 @@ DEFAULT_SETTINGS = {
     # Gemini explanation layer (opt-in; needs an API key — see get_gemini_api_key)
     "explain_enabled": True,        # try to produce a "why" for flagged files
     "gemini_model": DEFAULT_GEMINI_MODEL,
-    "gemini_language": "he",        # explanation language ("he" Hebrew / "en" English)
+    "gemini_language": "en",        # explanation language ("en" English / "he" Hebrew)
     "gemini_timeout": 15,           # seconds for the API call
 }
 

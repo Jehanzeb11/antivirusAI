@@ -281,7 +281,7 @@ def display_verdict(ml_verdict: str, signature_status: str | None,
     return ml_verdict
 
 
-def describe(result: SignatureResult, language: str = "he") -> str:
+def describe(result: SignatureResult, language: str = "en") -> str:
     """One-line human summary, for the report/UI/explanation."""
     he = language == "he"
     if result.status == TRUSTED:

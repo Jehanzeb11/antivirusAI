@@ -1,4 +1,4 @@
-﻿<#
+<#
     register_quickscan.ps1 — add the "AntivirusAI: quick scan" entry to the
     right-click menu of .exe files.
 
@@ -30,7 +30,7 @@ $Script  = Join-Path $Root 'avscan\quickscan.py'
 $KeyName  = 'AntivirusAIQuickScan'
 $ShellKey = "HKCU:\Software\Classes\exefile\shell\$KeyName"
 $CmdKey   = "$ShellKey\command"
-$Label    = 'AntivirusAI: סריקה מהירה'
+$Label    = 'AntivirusAI: Quick Scan'
 
 function Say($msg) { if (-not $Quiet) { Write-Host $msg } }
 

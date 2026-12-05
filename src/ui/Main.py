@@ -1,4 +1,5 @@
-﻿import streamlit as st
+﻿# pyrefly: ignore[missing-import]
+import streamlit as st
 import pandas as pd
 import sqlite3
 import time
@@ -6,6 +7,9 @@ import random
 from datetime import datetime, timedelta
 from pathlib import Path
 # AQ.Ab8RN6J5Ev-imNTsIqhBANx1Yxz48_mv7L9jdis2YgUislIqeg
+
+# venv_v7\Scripts\python.exe -m avscan.gui
+
 #.\venv_v7\Scripts\python.exe -m streamlit run src/ui/Main.py --server.headless true
 # ==========================================
 # 0. THEME & SESSION STATE INITIALIZATION
